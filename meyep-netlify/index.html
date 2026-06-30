@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEYEP · Planeamiento Anticipativo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1410;
+  --paper: #f5f0e8;
+  --cream: #ede7d9;
+  --gold: #c9922a;
+  --gold-l: #e8b84b;
+  --red: #c0392b;
+  --blue: #1a5276;
+  --green: #1e6b45;
+  --border: rgba(26,20,16,0.13);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* HEADER */
+header {
+  background: var(--cream);
+  border-bottom: 2px solid var(--ink);
+  padding: 16px 28px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: relative;
+}
+header::after {
+  content: ''; position: absolute; bottom: -5px; left: 0; right: 0;
+  height: 2px; background: var(--gold);
+}
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-circle {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 2px solid var(--ink); background: var(--gold-l);
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.logo h1 { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 900; line-height: 1; }
+.logo p { font-size: 0.65rem; color: #666; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 2px; }
+.header-tag {
+  font-family: 'DM Mono', monospace; font-size: 0.65rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  border: 1.5px solid var(--ink); padding: 4px 10px; border-radius: 2px;
+  background: var(--paper);
+}
+
+/* LAYOUT */
+.app { display: flex; min-height: calc(100vh - 74px); }
+
+/* SIDEBAR */
+.sidebar {
+  width: 220px; background: var(--cream);
+  border-right: 2px solid var(--ink);
+  padding: 20px 0; flex-shrink: 0;
+  position: sticky; top: 0; height: calc(100vh - 74px);
+  overflow-y: auto;
+}
+.sidebar-title {
+  font-family: 'DM Mono', monospace; font-size: 0.6rem;
+  text-transform: uppercase; letter-spacing: 0.15em;
+  color: #888; padding: 0 16px 10px;
+}
+.step-btn {
+  width: 100%; text-align: left;
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px;
+  background: transparent; border: none; border-bottom: 1px solid var(--border);
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: background 0.15s; color: var(--ink);
+}
+.step-btn:hover { background: rgba(201,146,42,0.07); }
+.step-btn.active { background: var(--ink); color: var(--paper); }
+.step-btn.done { color: #888; }
+.step-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid currentColor; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-family: 'DM Mono', monospace;
+}
+.step-btn.active .step-num { background: var(--gold-l); border-color: var(--gold-l); color: var(--ink); }
+.step-btn.done .step-num { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.step-label { font-size: 12px; line-height: 1.3; }
+.situation-box {
+  margin: 14px 10px 0; padding: 10px 12px;
+  border: 1.5px solid var(--border); border-radius: 4px; background: var(--paper);
+}
+.situation-box .sb-label {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  text-transform: uppercase; letter-spacing: 0.12em; color: #888; margin-bottom: 4px;
+}
+.situation-box p { font-size: 11px; line-height: 1.5; font-weight: 600; }
+
+/* MAIN */
+.main { flex: 1; padding: 28px 36px; overflow-y: auto; }
+
+/* PANELS */
+.panel { display: none; animation: fadeIn 0.25s ease; }
+.panel.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+/* PROGRESS */
+.progress { height: 3px; background: #e0d9cc; border-radius: 2px; margin-bottom: 24px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--gold); transition: width 0.4s; }
+
+/* STEP HEADER */
+.step-header {
+  display: flex; align-items: flex-start; gap: 16px;
+  margin-bottom: 22px; padding-bottom: 18px;
+  border-bottom: 1.5px solid var(--border);
+}
+.step-icon {
+  width: 48px; height: 48px; border-radius: 4px;
+  border: 2px solid var(--ink); background: var(--gold-l);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.step-meta .step-tag {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold);
+}
+.step-meta h2 {
+  font-family: 'Playfair Display', serif; font-size: 1.5rem;
+  font-weight: 700; margin: 4px 0;
+}
+.step-meta p { font-size: 13px; color: #555; line-height: 1.6; }
+
+/* INTRO */
+.intro { max-width: 560px; }
+.intro h2 {
+  font-family: 'Playfair Display', serif; font-size: 1.7rem;
+  font-weight: 900; margin-bottom: 10px; line-height: 1.2;
+}
+.intro h2 em { color: var(--gold); font-style: normal; border-bottom: 3px solid var(--gold); }
+.intro-desc { font-size: 13px; color: #555; line-height: 1.7; margin-bottom: 20px; }
+.intro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+.intro-card { border: 1.5px solid var(--border); border-radius: 4px; padding: 12px; background: var(--cream); }
+.intro-card .ic-i { font-size: 18px; margin-bottom: 5px; }
+.intro-card h4 { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+.intro-card p { font-size: 11px; color: #666; line-height: 1.5; }
+
+/* FORM */
+.field { margin-bottom: 16px; }
+.field label {
+  display: block; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px;
+}
+.field label span { font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 11px; color: #888; }
+textarea, input[type=text] {
+  width: 100%; border: 1.5px solid var(--ink); border-radius: 3px;
+  padding: 9px 11px; font-family: 'DM Sans', sans-serif; font-size: 13px;
+  resize: vertical; background: #fff; color: var(--ink);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+textarea:focus, input:focus {
+  outline: none; border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(201,146,42,0.14);
+}
+.helper { font-size: 11px; color: #888; margin-top: 5px; line-height: 1.5; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 18px; border: 2px solid var(--ink);
+  background: var(--ink); color: var(--paper);
+  font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer; border-radius: 3px; transition: all 0.15s;
+}
+.btn:hover:not(:disabled) { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-outline { background: transparent; color: var(--ink); }
+.btn-outline:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+
+/* AI BOX */
+.ai-box { border: 1.5px solid var(--border); border-radius: 4px; margin-top: 14px; overflow: hidden; display: none; }
+.ai-box.show { display: block; }
+.ai-header {
+  background: var(--ink); color: var(--paper);
+  padding: 7px 14px; display: flex; align-items: center; gap: 8px;
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.1em;
+}
+.ai-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--gold-l);
+  animation: pulse 1.2s infinite;
+}
+.ai-dot.done { animation: none; background: #4caf50; }
+.ai-dot.error { animation: none; background: var(--red); }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:.3} }
+.ai-body {
+  padding: 14px 18px; font-size: 13px; line-height: 1.8;
+  white-space: pre-wrap; background: #fff; min-height: 50px;
+}
+.ai-body.loading { color: #aaa; font-style: italic; }
+.ai-body.error-text { color: var(--red); }
+
+/* ALERTS */
+.alert {
+  padding: 10px 14px; border-radius: 3px; font-size: 13px;
+  line-height: 1.6; margin-bottom: 14px;
+}
+.alert-gold { background: #fef9e7; border-left: 3px solid var(--gold); }
+.alert-red  { background: #fdecea; border-left: 3px solid var(--red); }
+.alert-green{ background: #e8f5e9; border-left: 3px solid var(--green); }
+
+/* TABS */
+.tab-bar {
+  display: flex; border: 1.5px solid var(--ink);
+  border-radius: 3px; overflow: hidden; margin-bottom: 14px; width: fit-content;
+}
+.tab-btn {
+  padding: 7px 14px; border: none; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+  border-right: 1.5px solid var(--ink); background: transparent; color: var(--ink);
+  transition: all 0.15s;
+}
+.tab-btn:last-child { border-right: none; }
+.tab-btn.active { background: var(--ink); color: var(--paper); }
+
+/* IMPACT CARDS */
+.impact-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 18px; }
+.impact-card { border-radius: 4px; padding: 11px; }
+.impact-card h4 { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+.impact-card p { font-size: 11px; color: #555; }
+.impact-card strong { font-size: 10px; display: block; margin-top: 3px; }
+
+/* DIVIDER */
+hr { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+
+/* EXPORT */
+.export-box {
+  margin-top: 22px; padding: 22px; border: 2px solid var(--ink);
+  border-radius: 4px; background: var(--cream); text-align: center;
+}
+.export-box h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 6px; }
+.export-box p { font-size: 12px; color: #666; margin-bottom: 14px; }
+.export-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* SPINNER */
+.spinner {
+  width: 13px; height: 13px; border: 2px solid rgba(255,255,255,.3);
+  border-top-color: #fff; border-radius: 50%;
+  animation: spin .7s linear infinite; display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .app { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; display: flex; flex-wrap: wrap; padding: 8px; gap: 4px; }
+  .sidebar-title { display: none; }
+  .step-btn { width: auto; flex: 0 0 auto; border: 1.5px solid var(--border); border-radius: 20px; padding: 6px 10px; font-size: 11px; }
+  .step-btn.done, .step-btn:not(.active) { display: none; }
+  .step-btn.active, .step-btn.next-step { display: flex; }
+  .situation-box { display: none; }
+  .main { padding: 18px 16px; }
+  .impact-grid { grid-template-columns: 1fr; }
+  .intro-grid { grid-template-columns: 1fr; }
+}
+
+@media print {
+  header, .sidebar, .btn, .tab-bar, .field, hr { display: none !important; }
+  .main { padding: 0; }
+  .ai-box { border: none; }
+  .ai-header { background: #eee; color: #000; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-circle">🧭</div>
+    <div>
+      <h1>MEYEP</h1>
+      <p>Método de Planeamiento Anticipativo</p>
+    </div>
+  </div>
+  <div class="header-tag">AEC · Anticipación Estratégica Continua</div>
+</header>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-title">Ciclo de Trabajo</div>
+    <button class="step-btn active" data-step="0" onclick="goTo(0)">
+      <span class="step-num">⚑</span><span class="step-label">Definir Situación</span>
+    </button>
+    <button class="step-btn" data-step="1" onclick="goTo(1)">
+      <span class="step-num">1</span><span class="step-label">Entender el Presente</span>
+    </button>
+    <button class="step-btn" data-step="2" onclick="goTo(2)">
+      <span class="step-num">2</span><span class="step-label">Sobrevolar el Futuro</span>
+    </button>
+    <button class="step-btn" data-step="3" onclick="goTo(3)">
+      <span class="step-num">3</span><span class="step-label">Señalizar el Futuro</span>
+    </button>
+    <button class="step-btn" data-step="4" onclick="goTo(4)">
+      <span class="step-num">4</span><span class="step-label">Planificar y Ajustar</span>
+    </button>
+    <button class="step-btn" data-step="5" onclick="goTo(5)">
+      <span class="step-num">★</span><span class="step-label">Evaluación de Impacto</span>
+    </button>
+    <button class="step-btn" data-step="6" onclick="goTo(6)">
+      <span class="step-num">↓</span><span class="step-label">Síntesis Ejecutiva</span>
+    </button>
+    <div class="situation-box" id="sitBox" style="display:none">
+      <div class="sb-label">Situación analizada</div>
+      <p id="sitText">—</p>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- PANEL 0: SETUP -->
+    <div class="panel active" id="p0">
+      <div class="intro">
+        <h2>Dominá el futuro con el <em>Método MEYEP</em></h2>
+        <p class="intro-desc">
+          Herramienta asistida por IA para el Ciclo de Planeamiento Anticipativo completo:
+          del análisis del presente a la síntesis ejecutiva con escenarios, alertas y plan de acción.
+        </p>
+        <div class="intro-grid">
+          <div class="intro-card"><div class="ic-i">🔍</div><h4>Análisis del Presente</h4><p>Actores, PEST y variables críticas del sistema actual.</p></div>
+          <div class="intro-card"><div class="ic-i">🌅</div><h4>Escenarios</h4><p>Óptimo, Tendencial y Exploratorios con Eventos de Ruptura.</p></div>
+          <div class="intro-card"><div class="ic-i">🚨</div><h4>Alertas Tempranas</h4><p>Indicadores y protocolo de respuesta anticipada.</p></div>
+          <div class="intro-card"><div class="ic-i">🎯</div><h4>Escenario Apuesta</h4><p>Plan estratégico y gobernanza flexible.</p></div>
+        </div>
+        <div class="field">
+          <label>¿Cuál es la situación a analizar? <span>— sé específico</span></label>
+          <textarea id="inSit" rows="4" placeholder="Ej: El ciberdelito en Argentina con proyección al 2035&#10;Ej: Estrategia de expansión de una clínica médica en CABA&#10;Ej: Mi carrera en tecnología en los próximos 5 años"></textarea>
+        </div>
+        <div class="field">
+          <label>Horizonte temporal <span>— ¿cuántos años hacia adelante?</span></label>
+          <input type="text" id="inHor" placeholder="Ej: 2035, 5 años, mediano plazo">
+        </div>
+        <button class="btn" onclick="startAnalysis()">Comenzar análisis →</button>
+      </div>
+    </div>
+
+    <!-- PANEL 1 -->
+    <div class="panel" id="p1">
+      <div class="progress"><div class="progress-fill" style="width:18%"></div></div>
+      <div class="step-header">
+        <div class="step-icon">🔍</div>
+        <div class="step-meta">
+          <div class="step-tag">Paso 1 de 4 · MEYEP</div>
+          <h2>Entender el Presente</h2>
+          <p>Actores clave, factores PEST y tensiones del sistema actual.</p>
+        </div>
+      </div>
+      <div class="field">
+        <label>Contexto adicional <span>(opcional)</span></label>
+        <textarea id="ctx1" rows="3" placeholder="Datos conocidos, restricciones, actores que ya identificás…"></textarea>
+        <p class="helper">💡 Cuanto más contexto des, más preciso será el análisis.</p>
+      </div>
+      <button class="btn" id="btn1" onclick="runStep1()">🧠 Analizar el presente con IA</button>
+      <div class="ai-box" id="ai1">
+        <div class="ai-header"><div class="ai-dot" id="dot1"></div> Análisis IA · Paso 1</div>
+        <div class="ai-body" id="body1"></div>
+      </div>
+      <div id="next1" style="display:none"><hr><button class="btn" onclick="goTo(2)">Continuar al Paso 2 →</button></div>
+    </div>
+
+    <!-- PANEL 2 -->
+    <div class="panel" id="p2">
+      <div class="progress"><div class="progress-fill" style="width:42%"></div></div>
+      <div class="step-header">
+        <div class="step-icon">🌅</div>
+        <div class="step-meta">
+          <div class="step-tag">Paso 2 de 4 · MEYEP</div>
+          <h2>Sobrevolar el Futuro</h2>
+          <p>Tres tipos de escenarios y Eventos de Ruptura.</p>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab(this,'t-optimo')">☀️ Óptimo</button>
+        <button class="tab-btn" onclick="switchTab(this,'t-tend')">→ Tendencial</button>
+        <button class="tab-btn" onclick="switchTab(this,'t-expl')">⚡ Exploratorios</button>
+      </div>
+      <div id="t-optimo">
+        <div class="alert alert-green"><strong>Escenario Óptimo:</strong> El futuro ideal alcanzable si todo lo positivo se alinea.</div>
+        <button class="btn" id="btn2o" onclick="runStep2('optimo')">Generar Escenario Óptimo</button>
+        <div class="ai-box" id="ai2o"><div class="ai-header"><div class="ai-dot" id="dot2o"></div> Escenario Óptimo</div><div class="ai-body" id="body2o"></div></div>
+      </div>
+      <div id="t-tend" style="display:none">
+        <div class="alert alert-gold"><strong>Escenario Tendencial:</strong> El patrón histórico si nada cambia.</div>
+        <button class="btn" id="btn2t" onclick="runStep2('tendencial')">Generar Escenario Tendencial</button>
+        <div class="ai-box" id="ai2t"><div class="ai-header"><div class="ai-dot" id="dot2t"></div> Escenario Tendencial</div><div class="ai-body" id="body2t"></div></div>
+      </div>
+      <div id="t-expl" style="display:none">
+        <div class="alert alert-red"><strong>Escenarios Exploratorios + Eventos de Ruptura:</strong> Futuros alternativos posibles.</div>
+        <button class="btn" id="btn2e" onclick="runStep2('exploratorio')">Generar Exploratorios</button>
+        <div class="ai-box" id="ai2e"><div class="ai-header"><div class="ai-dot" id="dot2e"></div> Escenarios Exploratorios</div><div class="ai-body" id="body2e"></div></div>
+      </div>
+      <div id="next2" style="display:none"><hr><button class="btn" onclick="goTo(3)">Continuar al Paso 3 →</button></div>
+    </div>
+
+    <!-- PANEL 3 -->
+    <div class="panel" id="p3">
+      <div class="progress"><div class="progress-fill" style="width:62%"></div></div>
+      <div class="step-header">
+        <div class="step-icon">🚨</div>
+        <div class="step-meta">
+          <div class="step-tag">Paso 3 de 4 · MEYEP</div>
+          <h2>Señalizar el Futuro</h2>
+          <p>Sistema de Alertas Tempranas: indicadores concretos para actuar antes de que ocurran los eventos.</p>
+        </div>
+      </div>
+      <div class="alert alert-gold">La prospectiva no es adivinar — es prepararse. Definimos qué monitorear para actuar a tiempo.</div>
+      <button class="btn" id="btn3" onclick="runStep3()">📡 Diseñar Sistema de Alertas Tempranas</button>
+      <div class="ai-box" id="ai3"><div class="ai-header"><div class="ai-dot" id="dot3"></div> Sistema de Alertas Tempranas</div><div class="ai-body" id="body3"></div></div>
+      <div id="next3" style="display:none"><hr><button class="btn" onclick="goTo(4)">Continuar al Paso 4 →</button></div>
+    </div>
+
+    <!-- PANEL 4 -->
+    <div class="panel" id="p4">
+      <div class="progress"><div class="progress-fill" style="width:80%"></div></div>
+      <div class="step-header">
+        <div class="step-icon">🎯</div>
+        <div class="step-meta">
+          <div class="step-tag">Paso 4 de 4 · MEYEP</div>
+          <h2>Planificar y Ajustar</h2>
+          <p>Escenario Apuesta y rutas estratégicas con gobernanza flexible.</p>
+        </div>
+      </div>
+      <div class="field">
+        <label>¿Hacia qué escenario apostás? <span>(opcional)</span></label>
+        <textarea id="inBet" rows="3" placeholder="Ej: Apostar por el escenario óptimo adaptado, priorizando…"></textarea>
+      </div>
+      <button class="btn" id="btn4" onclick="runStep4()">🗺️ Generar Rutas Estratégicas</button>
+      <div class="ai-box" id="ai4"><div class="ai-header"><div class="ai-dot" id="dot4"></div> Plan Estratégico</div><div class="ai-body" id="body4"></div></div>
+      <div id="next4" style="display:none"><hr><button class="btn" onclick="goTo(5)">Continuar a Evaluación de Impacto →</button></div>
+    </div>
+
+    <!-- PANEL 5 -->
+    <div class="panel" id="p5">
+      <div class="progress"><div class="progress-fill" style="width:92%"></div></div>
+      <div class="step-header">
+        <div class="step-icon">⚖️</div>
+        <div class="step-meta">
+          <div class="step-tag">Evaluación de Impacto · MEYEP</div>
+          <h2>Mapa de Riesgos y Oportunidades</h2>
+          <p>Clasificación estratégica de factores según tipo de impacto.</p>
+        </div>
+      </div>
+      <div class="impact-grid">
+        <div class="impact-card" style="background:#fdecea;border:1.5px solid #c0392b;border-left:4px solid #c0392b">
+          <h4 style="color:#c0392b">⚠ Riesgo Crítico</h4>
+          <p>Detona un evento negativo</p>
+          <strong>Evitar o Mitigar</strong>
+        </div>
+        <div class="impact-card" style="background:#e8f5e9;border:1.5px solid #1e6b45;border-left:4px solid #1e6b45">
+          <h4 style="color:#1e6b45">✦ Oportunidad</h4>
+          <p>Detona un evento positivo</p>
+          <strong>Explotar o Crear</strong>
+        </div>
+        <div class="impact-card" style="background:#e3f2fd;border:1.5px solid #1a5276;border-left:4px solid #1a5276">
+          <h4 style="color:#1a5276">✦ Fortalecimiento</h4>
+          <p>Anula un evento negativo</p>
+          <strong>Fortalecer</strong>
+        </div>
+      </div>
+      <button class="btn" id="btn5" onclick="runStep5()">⚖️ Generar Mapa de Impacto</button>
+      <div class="ai-box" id="ai5"><div class="ai-header"><div class="ai-dot" id="dot5"></div> Mapa de Impacto Estratégico</div><div class="ai-body" id="body5"></div></div>
+      <div id="next5" style="display:none"><hr><button class="btn" onclick="goTo(6)">Ver Síntesis Ejecutiva →</button></div>
+    </div>
+
+    <!-- PANEL 6 -->
+    <div class="panel" id="p6">
+      <div class="progress"><div class="progress-fill" style="width:100%"></div></div>
+      <div class="step-header">
+        <div class="step-icon">📋</div>
+        <div class="step-meta">
+          <div class="step-tag">Síntesis Final · MEYEP</div>
+          <h2>Síntesis Ejecutiva</h2>
+          <p>Resumen consolidado listo para comunicar y tomar decisiones.</p>
+        </div>
+      </div>
+      <button class="btn" id="btn6" onclick="runStep6()">📋 Generar Síntesis Ejecutiva</button>
+      <div class="ai-box" id="ai6"><div class="ai-header"><div class="ai-dot" id="dot6"></div> Síntesis Ejecutiva MEYEP</div><div class="ai-body" id="body6"></div></div>
+      <div id="exportBox" style="display:none">
+        <div class="export-box">
+          <h3>Análisis Completado 🎯</h3>
+          <p>Tu análisis MEYEP está listo. Imprimí para guardar como PDF.</p>
+          <div class="export-btns">
+            <button class="btn" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+            <button class="btn btn-outline" onclick="resetAll()">↺ Nuevo análisis</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── Estado global ──────────────────────────────────────────────────
+const S = {
+  situation: '', horizon: '',
+  s1:'', s2_optimo:'', s2_tendencial:'', s2_exploratorio:'',
+  s3:'', s4:'', s5:'', s6:''
+};
+const SYSTEM = `Sos un experto en prospectiva estratégica y el Método MEYEP (Anticipación Estratégica Continua). Respondés en español rioplatense, claro, estructurado y accionable. Usás títulos breves en MAYÚSCULAS seguidos de dos puntos para organizar la respuesta. Sin relleno, directo al punto.`;
+
+// ── Llamada al proxy Netlify ───────────────────────────────────────
+async function claude(prompt) {
+  const res = await fetch('/.netlify/functions/claude', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt, system: SYSTEM })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Error ' + res.status);
+  return data.text;
+}
+
+// ── UI helpers ─────────────────────────────────────────────────────
+function startLoad(btnId, boxId, dotId, bodyId) {
+  document.getElementById(btnId).disabled = true;
+  const box = document.getElementById(boxId);
+  box.classList.add('show');
+  document.getElementById(dotId).className = 'ai-dot';
+  const b = document.getElementById(bodyId);
+  b.className = 'ai-body loading';
+  b.textContent = 'Procesando con IA…';
+}
+function endLoad(btnId, dotId, bodyId, text, isError) {
+  document.getElementById(btnId).disabled = false;
+  document.getElementById(dotId).className = isError ? 'ai-dot error' : 'ai-dot done';
+  const b = document.getElementById(bodyId);
+  b.className = isError ? 'ai-body error-text' : 'ai-body';
+  b.textContent = text;
+}
+
+function goTo(n) {
+  if (n > 0 && !S.situation) return;
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('p' + n).classList.add('active');
+  document.querySelectorAll('.step-btn').forEach(b => {
+    const s = +b.dataset.step;
+    b.classList.remove('active','done');
+    if (s === n) b.classList.add('active');
+    else if (s < n) b.classList.add('done');
+  });
+  document.querySelector('.main').scrollTop = 0;
+}
+
+function switchTab(btn, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['t-optimo','t-tend','t-expl'].forEach(id => {
+    document.getElementById(id).style.display = id === tabId ? 'block' : 'none';
+  });
+}
+
+function checkScenarios() {
+  if (S.s2_optimo && S.s2_tendencial && S.s2_exploratorio)
+    document.getElementById('next2').style.display = 'block';
+}
+
+// ── Flujo ──────────────────────────────────────────────────────────
+function startAnalysis() {
+  const sit = document.getElementById('inSit').value.trim();
+  const hor = document.getElementById('inHor').value.trim();
+  if (!sit) { alert('Describí la situación a analizar.'); return; }
+  S.situation = sit;
+  S.horizon = hor || '5 años';
+  document.getElementById('sitBox').style.display = 'block';
+  document.getElementById('sitText').textContent = sit.length > 70 ? sit.slice(0,70)+'…' : sit;
+  goTo(1);
+}
+
+async function runStep1() {
+  startLoad('btn1','ai1','dot1','body1');
+  const prompt = `SITUACIÓN: ${S.situation}\nHORIZONTE: ${S.horizon}\n${document.getElementById('ctx1').value ? 'CONTEXTO:\n'+document.getElementById('ctx1').value : ''}\n\nMEYEP Paso 1 — Entender el Presente:\n1. ACTORES CLAVE: 5 actores principales, rol e influencia.\n2. ANÁLISIS PEST: factores Político, Económico, Social, Tecnológico más relevantes.\n3. TENSIONES ACTUALES: 3 conflictos principales del sistema.\n4. VARIABLES CRÍTICAS: 4-5 variables que más influyen en la evolución.`;
+  try {
+    S.s1 = await claude(prompt);
+    endLoad('btn1','dot1','body1', S.s1, false);
+    document.getElementById('next1').style.display = 'block';
+  } catch(e) {
+    endLoad('btn1','dot1','body1', '❌ Error: ' + e.message, true);
+  }
+}
+
+async function runStep2(tipo) {
+  const ids = { optimo:['btn2o','ai2o','dot2o','body2o'], tendencial:['btn2t','ai2t','dot2t','body2t'], exploratorio:['btn2e','ai2e','dot2e','body2e'] };
+  const [btnId, boxId, dotId, bodyId] = ids[tipo];
+  startLoad(btnId, boxId, dotId, bodyId);
+  const cfgs = {
+    optimo: `ESCENARIO ÓPTIMO:\n1. DESCRIPCIÓN: cómo sería en ${S.horizon}\n2. CONDICIONES NECESARIAS: 4-5 para llegar allí\n3. INDICADORES DE ÉXITO\n4. PROBABILIDAD ESTIMADA y por qué`,
+    tendencial: `ESCENARIO TENDENCIAL:\n1. DESCRIPCIÓN: cómo sería en ${S.horizon} si nada cambia\n2. TENDENCIAS QUE LO SOSTIENEN: 4-5 fuerzas\n3. PUNTOS DE QUIEBRE posibles\n4. RIESGOS Y OPORTUNIDADES en este escenario`,
+    exploratorio: `ESCENARIOS EXPLORATORIOS + EVENTOS DE RUPTURA:\nEscenario A (disruptivo negativo): descripción en ${S.horizon}, evento que lo dispara, señales tempranas.\nEscenario B (disruptivo positivo): descripción, evento que lo dispara, señales tempranas.\nWILDCARDS: 3-4 factores adicionales de monitoreo.`
+  };
+  const prompt = `SITUACIÓN: ${S.situation}\nHORIZONTE: ${S.horizon}\nANÁLISIS PRESENTE:\n${S.s1}\n\nMEYEP Paso 2 — ${cfgs[tipo]}`;
+  try {
+    const r = await claude(prompt);
+    S['s2_'+tipo] = r;
+    endLoad(btnId, dotId, bodyId, r, false);
+    checkScenarios();
+  } catch(e) {
+    endLoad(btnId, dotId, bodyId, '❌ Error: ' + e.message, true);
+  }
+}
+
+async function runStep3() {
+  startLoad('btn3','ai3','dot3','body3');
+  const prompt = `SITUACIÓN: ${S.situation}\nHORIZONTE: ${S.horizon}\nESCENARIOS:\nÓptimo: ${S.s2_optimo.slice(0,300)}\nTendencial: ${S.s2_tendencial.slice(0,300)}\nExploratorio: ${S.s2_exploratorio.slice(0,300)}\n\nMEYEP Paso 3 — Sistema de Alerta Temprana:\n1. INDICADORES DE RIESGO (5-7): nombre | qué medir | umbral de alarma | frecuencia\n2. INDICADORES DE OPORTUNIDAD (4-5): nombre | qué medir | activación | acción sugerida\n3. FUENTES DE INFORMACIÓN: fuentes concretas y accesibles\n4. PROTOCOLO DE RESPUESTA: pasos cuando se activa una alarma`;
+  try {
+    S.s3 = await claude(prompt);
+    endLoad('btn3','dot3','body3', S.s3, false);
+    document.getElementById('next3').style.display = 'block';
+  } catch(e) {
+    endLoad('btn3','dot3','body3', '❌ Error: ' + e.message, true);
+  }
+}
+
+async function runStep4() {
+  startLoad('btn4','ai4','dot4','body4');
+  const bet = document.getElementById('inBet').value;
+  const prompt = `SITUACIÓN: ${S.situation}\nHORIZONTE: ${S.horizon}\n${bet?'ESCENARIO APUESTA ELEGIDO:\n'+bet:''}\nANÁLISIS PRESENTE: ${S.s1.slice(0,300)}\n\nMEYEP Paso 4 — Planificar y Ajustar:\n1. ESCENARIO APUESTA: definición precisa y justificación estratégica\n2. RUTAS ESTRATÉGICAS (3-4): nombre | objetivo | acciones concretas | plazo\n3. VARIABLES A MOVER: qué intervenir para avanzar hacia el escenario apuesta\n4. GOBERNANZA FLEXIBLE: cómo revisar el plan, puntos de decisión, condiciones de cambio\n5. RECURSOS CLAVE: capacidades y alianzas indispensables`;
+  try {
+    S.s4 = await claude(prompt);
+    endLoad('btn4','dot4','body4', S.s4, false);
+    document.getElementById('next4').style.display = 'block';
+  } catch(e) {
+    endLoad('btn4','dot4','body4', '❌ Error: ' + e.message, true);
+  }
+}
+
+async function runStep5() {
+  startLoad('btn5','ai5','dot5','body5');
+  const prompt = `SITUACIÓN: ${S.situation}\nANÁLISIS: Presente: ${S.s1.slice(0,250)}\nÓptimo: ${S.s2_optimo.slice(0,200)}\nPlan: ${S.s4.slice(0,250)}\n\nEVALUACIÓN DE IMPACTO MEYEP:\nRIESGOS CRÍTICOS (→Evitar/Mitigar): nombre | descripción | probabilidad | impacto | estrategia\nOPORTUNIDADES DE CREACIÓN (→Explotar/Crear): nombre | descripción | ventana temporal | cómo capitalizar\nOPORTUNIDADES DE FORTALECIMIENTO (→Fortalecer): nombre | amenaza que neutraliza | acción\nDECISIONES ESTRATÉGICAS PRIORITARIAS: las 3 más urgentes con justificación`;
+  try {
+    S.s5 = await claude(prompt);
+    endLoad('btn5','dot5','body5', S.s5, false);
+    document.getElementById('next5').style.display = 'block';
+  } catch(e) {
+    endLoad('btn5','dot5','body5', '❌ Error: ' + e.message, true);
+  }
+}
+
+async function runStep6() {
+  startLoad('btn6','ai6','dot6','body6');
+  const prompt = `SITUACIÓN: ${S.situation} | HORIZONTE: ${S.horizon}\nP1: ${S.s1.slice(0,350)}\nÓPTIMO: ${S.s2_optimo.slice(0,200)}\nTENDENCIAL: ${S.s2_tendencial.slice(0,200)}\nALERTAS: ${S.s3.slice(0,250)}\nPLAN: ${S.s4.slice(0,300)}\nIMPACTO: ${S.s5.slice(0,250)}\n\nSÍNTESIS EJECUTIVA MEYEP (para tomadores de decisión):\nRESUMEN EJECUTIVO: 3-4 líneas que capturen la esencia.\nDIAGNÓSTICO CLAVE: las 3 conclusiones más importantes del presente.\nESCENARIO APUESTA: cuál es el futuro elegido y por qué.\nPRIORIDADES ESTRATÉGICAS: las 5 acciones más importantes por urgencia.\nRIESGOS CRÍTICOS A VIGILAR: top 3 con sus alertas tempranas.\nOPORTUNIDADES A CAPITALIZAR: top 3 con ventana temporal.\nPRÓXIMOS 90 DÍAS: qué hacer esta semana, este mes y en 3 meses.`;
+  try {
+    S.s6 = await claude(prompt);
+    endLoad('btn6','dot6','body6', S.s6, false);
+    document.getElementById('exportBox').style.display = 'block';
+  } catch(e) {
+    endLoad('btn6','dot6','body6', '❌ Error: ' + e.message, true);
+  }
+}
+
+function resetAll() {
+  if (!confirm('¿Empezar un análisis nuevo? Se perderá el trabajo actual.')) return;
+  Object.keys(S).forEach(k => S[k] = '');
+  document.querySelectorAll('.ai-box').forEach(b => b.classList.remove('show'));
+  ['next1','next2','next3','next4','next5','exportBox'].forEach(id => document.getElementById(id).style.display = 'none');
+  document.querySelectorAll('.btn').forEach(b => b.disabled = false);
+  document.getElementById('inSit').value = '';
+  document.getElementById('inHor').value = '';
+  document.getElementById('sitBox').style.display = 'none';
+  goTo(0);
+}
+</script>
+</body>
+</html>
